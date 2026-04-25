@@ -1,0 +1,38 @@
+@using Microsoft.Extensions.Options
+@using OsmSite.Models
+@inject IOptions<MapOptions> MapOptions
+@{
+    var clientLibrary = MapOptions.Value.ClientLibrary?.Trim();
+    var useMapLibre = string.Equals(clientLibrary, "MapLibre", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - OSM Operations Map</title>
+    @if (useMapLibre)
+    {
+        <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@^5.12.0/dist/maplibre-gl.css" crossorigin="" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    }
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-body">
+    @RenderBody()
+
+    @if (useMapLibre)
+    {
+        <script src="https://unpkg.com/maplibre-gl@^5.12.0/dist/maplibre-gl.js" crossorigin=""></script>
+    }
+    else
+    {
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    }
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

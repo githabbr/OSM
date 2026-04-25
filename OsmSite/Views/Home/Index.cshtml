@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Operations Map";
+}
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand-block">
+            <p class="eyebrow">Self-Hosted OSM</p>
+            <h1>Operations Map</h1>
+            <p class="lede">
+                Raster OSM basemap, backend GeoJSON markers and routes, plus fallback car routing through GraphHopper.
+            </p>
+        </div>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Search</h2>
+                <span class="panel-kicker">Nominatim</span>
+            </div>
+            <form id="search-form" class="stack-gap">
+                <input id="search-input" class="text-input" type="search" placeholder="Address or place" autocomplete="off" />
+                <button class="primary-button" type="submit">Search</button>
+            </form>
+            <p id="search-status" class="muted-text">Search stays inside DE, AT, CH, FR, BE and NL.</p>
+            <div id="search-results" class="search-results"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Marker Filters</h2>
+                <span class="panel-kicker">Backend Types</span>
+            </div>
+            <div id="marker-filters" class="filter-list">
+                <p class="muted-text">Loading marker types...</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Selected Marker</h2>
+                <span class="panel-kicker">Details</span>
+            </div>
+            <div id="selected-marker-empty" class="muted-text">
+                Click a marker to inspect details and start a route.
+            </div>
+            <div id="selected-marker-details" class="stack-gap" hidden>
+                <div>
+                    <p id="selected-marker-type" class="selected-marker-type"></p>
+                    <h3 id="selected-marker-name"></h3>
+                    <p id="selected-marker-description" class="muted-text"></p>
+                </div>
+                <div class="button-row">
+                    <button id="set-route-start-button" class="primary-button" type="button">Set Route Start</button>
+                    <button id="route-to-selected-button" class="secondary-button" type="button">Route From Start</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Active Route</h2>
+                <span class="panel-kicker">Stored or Dynamic</span>
+            </div>
+            <p id="route-start-status" class="muted-text">No route start selected.</p>
+            <div id="route-summary" class="stack-gap">
+                <p class="muted-text">Choose two markers to calculate a route.</p>
+            </div>
+            <button id="clear-route-button" class="secondary-button full-width" type="button">Clear Route</button>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Reverse Geocode</h2>
+                <span class="panel-kicker">Map Click</span>
+            </div>
+            <div id="reverse-geocode-result" class="muted-text">
+                Click the map to inspect the nearest address or place.
+            </div>
+        </section>
+    </aside>
+
+    <main class="map-stage">
+        <div class="map-toolbar">
+            <div>
+                <p class="toolbar-label">Viewport Sync</p>
+                <p id="map-status" class="toolbar-status">Loading map configuration...</p>
+            </div>
+            <button id="refresh-map-button" class="secondary-button" type="button">Refresh Visible Data</button>
+        </div>
+        <div id="map" class="map-canvas" aria-label="Operations map"></div>
+    </main>
+</div>

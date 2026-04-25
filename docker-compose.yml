@@ -1,0 +1,95 @@
+services:
+  app:
+    build:
+      context: ./OsmSite
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgis;Port=5432;Database=osmapp;Username=osmapp;Password=osmapp
+      ExternalServices__TilesBaseUrl: http://tiles/tile
+      ExternalServices__GraphHopperBaseUrl: http://graphhopper:8989
+      ExternalServices__NominatimBaseUrl: http://nominatim:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgis:
+        condition: service_healthy
+
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: osmapp
+      POSTGRES_USER: osmapp
+      POSTGRES_PASSWORD: osmapp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+      - ./OsmSite/docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U osmapp -d osmapp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  tiles:
+    image: overv/openstreetmap-tile-server:latest
+    command: run
+    environment:
+      THREADS: 4
+      ALLOW_CORS: enabled
+    ports:
+      - "8081:80"
+    volumes:
+      - ${OSM_PBF_PATH:-./data/osm/western-europe.osm.pbf}:/data/region.osm.pbf:ro
+      - osm-tile-db:/data/database
+      - osm-tile-cache:/data/tiles
+    shm_size: 256m
+
+  tiles-import:
+    image: overv/openstreetmap-tile-server:latest
+    profiles: ["setup"]
+    command: import
+    environment:
+      THREADS: 4
+      ALLOW_CORS: enabled
+    volumes:
+      - ${OSM_PBF_PATH:-./data/osm/western-europe.osm.pbf}:/data/region.osm.pbf:ro
+      - osm-tile-db:/data/database
+      - osm-tile-cache:/data/tiles
+    shm_size: 256m
+
+  graphhopper:
+    build:
+      context: ./infra/graphhopper
+      args:
+        GRAPHHOPPER_VERSION: "11.0"
+    ports:
+      - "8989:8989"
+      - "8990:8990"
+    volumes:
+      - ${OSM_PBF_PATH:-./data/osm/western-europe.osm.pbf}:/data/region.osm.pbf:ro
+      - ./infra/graphhopper/config.yml:/opt/graphhopper/config.yml:ro
+      - graphhopper-cache:/data/graph-cache
+
+  nominatim:
+    image: mediagis/nominatim:5.2
+    environment:
+      PBF_PATH: /nominatim/western-europe.osm.pbf
+      REVERSE_ONLY: false
+      IMPORT_WIKIPEDIA: false
+      FREEZE: true
+      THREADS: 8
+    ports:
+      - "8083:8080"
+    volumes:
+      - ./data/osm:/nominatim
+      - nominatim-data:/var/lib/postgresql
+    shm_size: 2gb
+
+volumes:
+  postgis-data:
+  osm-tile-db:
+  osm-tile-cache:
+  graphhopper-cache:
+  nominatim-data:
